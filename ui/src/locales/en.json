@@ -21,7 +21,20 @@
     "no_updates_available": "No updates available",
     "update_check_failed": "Failed to check for updates",
     "update_successful": "Update successful",
-    "update_failed": "Update failed"
+    "update_failed": "Update failed",
+    "providers": "Providers",
+    "requests": "Requests",
+    "conversations": "Conversations"
+  },
+  "requestMonitor": {
+    "title": "Request Monitor",
+    "perMinute": "req/min",
+    "totalRequests": "Total Requests",
+    "avgResponseTime": "Avg Response",
+    "transformations": "Transformations",
+    "noRequests": "No requests yet. Requests will appear here when Claude Code makes API calls.",
+    "viewDetails": "View Details",
+    "requestDetails": "Request Details"
   },
   "login": {
     "title": "Sign in to your account",

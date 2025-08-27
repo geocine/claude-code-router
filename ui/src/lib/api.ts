@@ -124,9 +124,38 @@ class ApiClient {
 
   // DELETE request
   async delete<T>(endpoint: string): Promise<T> {
-    return this.apiFetch<T>(endpoint, {
+    const url = `${this.baseUrl}${endpoint}`;
+    
+    const config: RequestInit = {
       method: 'DELETE',
-    });
+      headers: this.createHeaders(''), // Pass empty string to not set Content-Type
+    };
+    
+    try {
+      const response = await fetch(url, config);
+      
+      // Handle 401 Unauthorized responses
+      if (response.status === 401) {
+        localStorage.removeItem('apiKey');
+        window.dispatchEvent(new CustomEvent('unauthorized'));
+        return new Promise(() => {}) as Promise<T>;
+      }
+
+      if (!response.ok) {
+        throw new Error(`API request failed: ${response.status} ${response.statusText}`);
+      }
+      
+      if (response.status === 204) {
+        return {} as T;
+      }
+      
+      const text = await response.text();
+      return text ? JSON.parse(text) : ({} as T);
+
+    } catch (error) {
+      console.error('API request error:', error);
+      throw error;
+    }
   }
 
   // API methods for configuration
@@ -202,7 +231,39 @@ class ApiClient {
   
   // Perform update
   async performUpdate(): Promise<{ success: boolean; message: string }> {
-    return this.post<{ success: boolean; message: string }>('/api/update/perform', {});
+    return this.post<{ success: boolean; message: string }>('/update/perform', {});
+  }
+
+  // Request tracking endpoints
+  async getRequests(limit: number = 50, offset: number = 0): Promise<{ requests: any[] }> {
+    return this.get<{ requests: any[] }>(`/requests?limit=${limit}&offset=${offset}`);
+  }
+
+  async getRequest(id: string): Promise<any> {
+    return this.get<any>(`/requests/${id}`);
+  }
+
+  async clearRequests(): Promise<{ success: boolean; message: string }> {
+    return this.delete<{ success: boolean; message: string }>('/requests');
+  }
+
+  async getRequestStats(): Promise<any> {
+    return this.get<any>('/requests/stats');
+  }
+
+  // Conversation endpoints
+  async getConversations(): Promise<{ conversations: Record<string, any[]> }> {
+    return this.get<{ conversations: Record<string, any[]> }>('/conversations');
+  }
+
+  async getConversation(projectPath: string, sessionId: string): Promise<any> {
+    const encodedProjectPath = encodeURIComponent(projectPath);
+    return this.get<any>(`/conversations/${encodedProjectPath}/${sessionId}`);
+  }
+
+  async getConversationsByProject(projectPath: string): Promise<{ conversations: any[] }> {
+    const encodedProjectPath = encodeURIComponent(projectPath);
+    return this.get<{ conversations: any[] }>(`/conversations/${encodedProjectPath}`);
   }
 }
 

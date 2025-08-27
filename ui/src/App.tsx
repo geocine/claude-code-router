@@ -5,7 +5,10 @@ import { SettingsDialog } from "@/components/SettingsDialog";
 import { Transformers } from "@/components/Transformers";
 import { Providers } from "@/components/Providers";
 import { Router } from "@/components/Router";
+import { RequestMonitor } from "@/components/RequestMonitor";
+import { Conversations } from "@/components/Conversations";
 import { JsonEditor } from "@/components/JsonEditor";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { useConfig } from "@/components/ConfigProvider";
 import { api } from "@/lib/api";
@@ -332,10 +335,25 @@ function App() {
         </div>
       </header>
       <main className="flex h-[calc(100vh-4rem)] gap-4 p-4 overflow-hidden">
-        <div className="w-3/5">
-          <Providers />
+        <div className="w-1/2">
+          <Tabs defaultValue="providers" className="h-full">
+            <TabsList className="grid w-full grid-cols-3">
+              <TabsTrigger value="providers">{t('app.providers')}</TabsTrigger>
+              <TabsTrigger value="requests">{t('app.requests')}</TabsTrigger>
+              <TabsTrigger value="conversations">{t('app.conversations')}</TabsTrigger>
+            </TabsList>
+            <TabsContent value="providers" className="h-[calc(100%-48px)]">
+              <Providers />
+            </TabsContent>
+            <TabsContent value="requests" className="h-[calc(100%-48px)]">
+              <RequestMonitor />
+            </TabsContent>
+            <TabsContent value="conversations" className="h-[calc(100%-48px)]">
+              <Conversations />
+            </TabsContent>
+          </Tabs>
         </div>
-        <div className="flex w-2/5 flex-col gap-4">
+        <div className="flex w-1/2 flex-col gap-4">
           <div className="h-3/5">
             <Router />
           </div>
